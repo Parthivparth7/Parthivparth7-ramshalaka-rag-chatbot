@@ -9,14 +9,14 @@ import pickle
 from sentence_transformers import SentenceTransformer
 from sklearn.metrics.pairwise import cosine_similarity
 
-BASE = "C:/Users/pc/Desktop/project-20251223T060559Z-3-001/project"
+BASE = "/"
 
 # ---------------- LOAD DATA ----------------
-ramshalaka_df = pd.read_csv(f"{BASE}/ramshalaka.txt")
+ramshalaka_df = pd.read_csv(f"/ramshalaka.txt")
 
-chaupai_embeddings = np.load(f"{BASE}/chaupai_embeddings.npy")
+chaupai_embeddings = np.load(f"/chaupai_embeddings.npy")
 
-with open(f"{BASE}/chaupai_meta.pkl", "rb") as f:
+with open(f"/chaupai_meta.pkl", "rb") as f:
     chaupai_meta = pickle.load(f)
 
 embed_model = SentenceTransformer(

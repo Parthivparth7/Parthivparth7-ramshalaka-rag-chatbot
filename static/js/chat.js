@@ -1,11 +1,9 @@
 // ======================================
-// CHAT ENGINE – FINAL (FLOW SAFE + FONT FIX)
+// CHAT ENGINE – FINAL (FLOW SAFE)
 // ======================================
 
 let threadId = null;
 let step = 0;
-let sessionHistory = [];
-let currentMessages = [];
 
 const questions = [
   "क्या आप वेद-लक्षणा देसी गौ को पहचानते हैं? (yes/no)",
@@ -16,14 +14,24 @@ const questions = [
   "रामशलाका grid index (0–224) लिखें"
 ];
 
+// 🔱 FINAL DISCLAIMER (BOLD)
 const disclaimer = `
-मानसानुरागी महानुभावोंको श्रीरामशलाका प्रश्नावलीका विशेष परिचय देनेकी कोई आवश्यकता नहीं।
-श्रद्धा-विश्वासपूर्वक प्रश्न सोचें और रामशलाका का प्रयोग करें।
+ॐ नमो गोभ्यः श्रीमतीभ्यः सौरभेयीभ्य एव च ।
+नमो ब्रह्मसुताभ्यश्च पवित्राभ्यो नमो नमः ॥
+
+गावो ममाग्रतः सन्तु गावो मे सन्तुपृष्ठतः ।
+गावो मे पार्श्वयोः सन्तु गवां मध्ये वसाम्यहम् ॥
+
+पञ्चगावः समुत्पन्ना मथ्यमाने महोदधौ ।
+तासां मध्ये तु या नन्दा तस्यै देव्यै नमो नमः ॥
+
+गवामंगेषु तिष्ठन्ति भुवनानि चतुर्दश ।
+यस्मात्तस्माच्छिवं मे स्यात् इह लोके परत्र च ॥
+
+मानसानुरागी महानुभावों को श्रीरामशलाका प्रश्नावली का विशेष परिचय देनेकी कोई आवश्यकता नहीं।
+श्रद्धा-विश्वासपूर्वक प्रश्न सोचें और श्रीरामशलाका का प्रयोग करें।
 `;
 
-// --------------------------------------------------
-// MESSAGE RENDER (FONT SIZE FIX IS HERE ONLY)
-// --------------------------------------------------
 function addMessage(role, text) {
   const box = document.getElementById("messagesContainer");
 
@@ -34,96 +42,17 @@ function addMessage(role, text) {
   content.className = "message-content";
   content.textContent = text;
 
-  // 🔥 FONT SIZE FIX (ChatGPT-like)
-  content.style.fontSize = "18px";
-  content.style.lineHeight = "1.65";
-  content.style.fontWeight = "400";
-  content.style.letterSpacing = "0.1px";
-
   msg.appendChild(content);
   box.appendChild(msg);
   box.scrollTop = box.scrollHeight;
-
-  currentMessages.push({ role, text });
 }
 
-// --------------------------------------------------
-// SESSION HISTORY
-// --------------------------------------------------
-function saveSession() {
-  if (!currentMessages.length) return;
-
-  const timestamp = new Date().toLocaleTimeString([], {
-    hour: "2-digit",
-    minute: "2-digit"
-  });
-
-  sessionHistory.push({
-    timestamp,
-    messages: [...currentMessages]
-  });
-
-  sessionStorage.setItem("sessionHistory", JSON.stringify(sessionHistory));
-  renderHistory();
-}
-
-function loadHistory() {
-  const stored = sessionStorage.getItem("sessionHistory");
-  if (stored) {
-    sessionHistory = JSON.parse(stored);
-    renderHistory();
-  }
-}
-
-function renderHistory() {
-  const list = document.getElementById("history-list");
-  list.innerHTML = "";
-
-  if (!sessionHistory.length) {
-    list.innerHTML = `<div class="empty-state">No sessions yet</div>`;
-    return;
-  }
-
-  sessionHistory.forEach((s) => {
-    const btn = document.createElement("button");
-    btn.className = "history-item";
-    btn.textContent = `📝 ${s.timestamp}`;
-    btn.onclick = () => downloadPDF(s);
-    list.appendChild(btn);
-  });
-}
-
-// --------------------------------------------------
-// PDF EXPORT
-// --------------------------------------------------
-async function downloadPDF(session) {
-  const res = await fetch("/export-session", {
-    method: "POST",
-    headers: { "Content-Type": "application/json" },
-    body: JSON.stringify(session)
-  });
-
-  const blob = await res.blob();
-  const url = URL.createObjectURL(blob);
-
-  const a = document.createElement("a");
-  a.href = url;
-  a.download = `ramshalaka_session_${session.timestamp}.pdf`;
-  a.click();
-
-  URL.revokeObjectURL(url);
-}
-
-// --------------------------------------------------
-// INIT
-// --------------------------------------------------
 async function init() {
   const res = await fetch("/init");
   const data = await res.json();
 
   threadId = data.thread_id;
   step = 0;
-  currentMessages = [];
 
   const box = document.getElementById("messagesContainer");
   box.innerHTML = "";
@@ -132,9 +61,6 @@ async function init() {
   addMessage("bot", questions[0]);
 }
 
-// --------------------------------------------------
-// SEND MESSAGE (FLOW UNCHANGED)
-// --------------------------------------------------
 async function sendMessage() {
   const input = document.getElementById("userInput");
   const text = input.value.trim();
@@ -168,18 +94,10 @@ async function sendMessage() {
   addMessage("bot", `✨ फल:\n${r["फल"]}`);
 }
 
-// --------------------------------------------------
-// BOOTSTRAP
-// --------------------------------------------------
 document.addEventListener("DOMContentLoaded", () => {
-  loadHistory();
   init();
-
   document.getElementById("submitBtn").onclick = sendMessage;
-  document.getElementById("newChatBtn").onclick = () => {
-    saveSession();
-    init();
-  };
+  document.getElementById("newChatBtn").onclick = init;
 
   document.getElementById("userInput").addEventListener("keydown", e => {
     if (e.key === "Enter") sendMessage();

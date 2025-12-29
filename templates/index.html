@@ -1,46 +1,35 @@
 <!DOCTYPE html>
 <html lang="hi">
 <head>
-  <meta charset="UTF-8" />
+  <meta charset="UTF-8">
   <title>Ramshalaka RAG</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-
   <link rel="stylesheet" href="/static/css/layout_v2.css">
 </head>
 
 <body>
 <div class="app-container">
 
-  <!-- HEADER -->
   <header class="app-header">
     <button id="newChatBtn">➕ New Chat</button>
   </header>
 
-  <!-- MAIN GRID -->
   <main class="main-grid">
 
-    <!-- HISTORY -->
-    <aside class="history-panel">
-      <div class="history-title">Session History</div>
-      <div id="history-list" class="history-list">
-        <div class="empty-state">No sessions yet</div>
-      </div>
-    </aside>
+    <aside class="history-panel"></aside>
 
-    <!-- CHAT -->
     <section class="chat-panel">
       <div id="messagesContainer" class="messages"></div>
 
       <div class="chat-input">
-        <input id="userInput" type="text" placeholder="Type your response…" />
+        <input id="userInput" placeholder="Type your response…" />
         <button id="submitBtn">Send</button>
       </div>
     </section>
 
-    <!-- RAMSHALAKA -->
     <aside class="ramshalaka-panel">
-      <img src="/static/images/shree_ramshalaka.png" />
-      <img src="/static/images/chaupai.png" />
+      <img src="/static/images/shree_ramshalaka.png">
+      <img src="/static/images/chaupai.png">
     </aside>
 
   </main>
